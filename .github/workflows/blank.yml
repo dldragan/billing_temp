@@ -1,0 +1,57 @@
+name: Billing Regression Check
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Confirm billing report has been generated for the previous month"
+        required: true
+        default: "yes"
+
+jobs:
+  regression:
+    name: Run regression check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout billing-report-validator
+        uses: actions/checkout@v4
+        with:
+          repository: dldragan/billing-report-validator
+          # If the repo is private, add:
+          # token: ${{ secrets.GH_PAT }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install --quiet \
+            pandas \
+            odfpy \
+            openpyxl \
+            google-api-python-client \
+            google-auth \
+            google-auth-oauthlib
+
+      - name: Write Google credentials
+        env:
+          GDRIVE_TOKEN: ${{ secrets.GDRIVE_TOKEN }}
+          GDRIVE_CLIENT_SECRETS: ${{ secrets.GDRIVE_CLIENT_SECRETS }}
+        run: |
+          mkdir -p config
+          echo "$GDRIVE_TOKEN" > config/token.json
+          echo "$GDRIVE_CLIENT_SECRETS" > config/oauth_client_secrets.json
+
+      - name: Run regression check
+        run: python regression_check.py 2>&1
+
+      - name: Upload regression output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-output
+          path: regression_output.txt
+          retention-days: 30
