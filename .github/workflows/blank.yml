@@ -38,12 +38,9 @@ jobs:
       - name: Write Google credentials
         env:
           GDRIVE_TOKEN: ${{ secrets.GDRIVE_TOKEN }}
-          GDRIVE_CLIENT_SECRETS: ${{ secrets.GDRIVE_CLIENT_SECRETS }}
         run: |
           mkdir -p config
           echo "$GDRIVE_TOKEN" > config/token.json
-          echo "$GDRIVE_CLIENT_SECRETS" > config/oauth_client_secrets.json
-
       - name: Run regression check
         run: python regression_check.py 2>&1
 
