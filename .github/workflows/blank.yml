@@ -18,13 +18,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: dldragan/billing-report-validator
-          # If the repo is private, add:
-          # token: ${{ secrets.GH_PAT }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
       - name: Install dependencies
         run: |
@@ -32,6 +30,7 @@ jobs:
             pandas \
             odfpy \
             openpyxl \
+            requests \
             google-api-python-client \
             google-auth \
             google-auth-oauthlib
