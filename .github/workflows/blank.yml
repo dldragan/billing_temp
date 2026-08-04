@@ -18,6 +18,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: dldragan/billing-report-validator
+          token: ${{ secrets.GH_PAT }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -41,6 +42,7 @@ jobs:
         run: |
           mkdir -p config
           echo "$GDRIVE_TOKEN" > config/token.json
+
       - name: Run regression check
         run: python regression_check.py 2>&1
 
